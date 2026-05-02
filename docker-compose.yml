@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  spyke-tiger:
+    build: .
+    container_name: spyke-tiger
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist configuration and data
+      - spyke-data:/app/.spyke_tiger
+      - spyke-reports:/app/reports
+      - spyke-scans:/app/scans
+      # Optional: mount SSH keys
+      - ~/.ssh:/home/spyke/.ssh:ro
+    environment:
+      - TZ=UTC
+      - SPYKE_TIGER_MODE=container
+      - WEB_PORT=5000
+    networks:
+      - spyke-network
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Optional: Redis for session management (for multiple instances)
+  redis:
+    image: redis:7-alpine
+    container_name: spyke-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - spyke-network
+    profiles:
+      - redis
+
+volumes:
+  spyke-data:
+    driver: local
+  spyke-reports:
+    driver: local
+  spyke-scans:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  spyke-network:
+    driver: bridge

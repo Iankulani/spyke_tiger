@@ -1,0 +1,78 @@
+# Multi-stage build for Spyke Tiger
+FROM alpine:3.19 AS builder
+
+# Install build dependencies
+RUN apk add --no-cache \
+    python3 \
+    py3-pip \
+    gcc \
+    musl-dev \
+    python3-dev \
+    libffi-dev \
+    openssl-dev \
+    cargo \
+    build-base
+
+# Create virtual environment
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Copy requirements first for better caching
+COPY requirements.txt /tmp/requirements.txt
+RUN pip3 install --no-cache-dir -r /tmp/requirements.txt
+
+# Final stage
+FROM alpine:3.19
+
+# Install runtime dependencies
+RUN apk add --no-cache \
+    python3 \
+    nmap \
+    nmap-ncat \
+    nmap-nping \
+    nmap-scripts \
+    whois \
+    bind-tools \
+    traceroute \
+    net-tools \
+    curl \
+    openssh-client \
+    procps \
+    util-linux
+
+# Create non-root user
+RUN addgroup -g 1000 spyke && \
+    adduser -D -u 1000 -G spyke spyke
+
+# Copy virtual environment from builder
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Create application directory
+WORKDIR /app
+RUN chown -R spyke:spyke /app
+
+# Copy application files
+COPY --chown=spyke:spyke spyke_tiger.py /app/
+COPY --chown=spyke:spyke requirements.txt /app/
+
+# Create necessary directories
+RUN mkdir -p /app/.spyke_tiger /app/reports /app/scans && \
+    chown -R spyke:spyke /app/.spyke_tiger /app/reports /app/scans
+
+# Switch to non-root user
+USER spyke
+
+# Expose web interface port
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/ || exit 1
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV SPYKE_TIGER_MODE=container
+
+# Run the application
+CMD ["python3", "spyke_tiger.py"]

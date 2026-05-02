@@ -1,0 +1,75 @@
+# Alpine-optimized Dockerfile for Spyke Tiger
+FROM alpine:3.19
+
+# Labels
+LABEL maintainer="Ian Carter Kulani"
+LABEL version="2.3.1"
+LABEL description="Spyke Tiger - Advanced Cybersecurity Command Center"
+
+# Install system packages
+RUN apk add --no-cache \
+    # Runtime dependencies
+    python3 \
+    py3-pip \
+    nmap \
+    nmap-ncat \
+    nmap-nping \
+    nmap-scripts \
+    whois \
+    bind-tools \
+    traceroute \
+    net-tools \
+    curl \
+    openssh-client \
+    procps \
+    util-linux \
+    # Build dependencies (needed for some Python packages)
+    gcc \
+    musl-dev \
+    python3-dev \
+    libffi-dev \
+    openssl-dev \
+    cargo
+
+# Create non-root user
+RUN addgroup -g 1000 spyke && \
+    adduser -D -u 1000 -G spyke spyke
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements and install Python packages
+COPY requirements.txt /tmp/
+# Install Python packages using pip
+RUN pip3 install --no-cache-dir --upgrade pip && \
+    pip3 install --no-cache-dir -r /tmp/requirements.txt && \
+    pip3 install --no-cache-dir \
+        gunicorn \
+        gevent \
+        gevent-websocket
+
+# Copy application
+COPY spyke_tiger.py /app/
+COPY --chown=spyke:spyke . /app/
+
+# Create directories
+RUN mkdir -p /app/.spyke_tiger /app/reports /app/scans && \
+    chown -R spyke:spyke /app/.spyke_tiger /app/reports /app/scans
+
+# Switch to non-root user
+USER spyke
+
+# Expose ports
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/ || exit 1
+
+# Environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV SPYKE_TIGER_MODE=alpine
+
+# Entry point
+ENTRYPOINT ["python3", "spyke_tiger.py"]
