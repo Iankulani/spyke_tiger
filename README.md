@@ -5,9 +5,7 @@ spyke tiger
 # How to clone the repo
 ```bash
 git clone https://github.com/Iankulani/spyke_tiger.git
-```
-```bash
-cd spyke_tigee
+cd spyke_tiger
 ```
 
 
