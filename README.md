@@ -1,7 +1,17 @@
 # spyke_tiger
+
 spyke tiger
 
-To run the tool
+# How to clone the repo
+```bash
+git clone https://github.com/Iankulani/spyke_tiger.git
+```
+```bash
+cd spyke_tigee
+```
+
+
+# To run the tool
 
 
 # Basic run
