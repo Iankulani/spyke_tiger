@@ -28,6 +28,8 @@ python3 spyke_tiger.py
 # With Docker
 ```bash
 docker build -t spyke-tiger .
+```
+```bash
 docker run -p 5000:5000 spyke-tiger
 ```
 
