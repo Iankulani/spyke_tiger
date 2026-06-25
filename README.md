@@ -37,3 +37,6 @@ docker run -p 5000:5000 spyke-tiger
 ```bash
 docker-compose up -d
 ```
+# Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Iankulani/spyke_tiger&type=Date)](https://star-history.com/#Iankulani/spyke_tiger&Date)
