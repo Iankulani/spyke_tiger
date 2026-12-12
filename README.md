@@ -8,9 +8,7 @@ git clone https://github.com/Iankulani/spyke_tiger.git
 cd spyke_tiger
 ```
 
-
 # To run the tool
-
 
 # Basic run
 ```bash
@@ -24,7 +22,6 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python3 spyke_tiger.py
 ```
-
 # With Docker
 ```bash
 docker build -t spyke-tiger .
